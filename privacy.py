@@ -6,7 +6,7 @@ import pandas as pd
 
 
 EMAIL_PATTERN = re.compile(
-    r"\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b"
+    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
 )
 REDACTION_MARKER = "<Personal_email>"
 LEARNER_TEXT_COLUMNS = ("comment", "difficult", "useful", "idea", "helped_most")
