@@ -133,6 +133,7 @@ from zoneinfo import ZoneInfo          # shows that time in Indian time
 import json                            # reads the AI's answer
 from google import genai               # Gemini (GenAI) for the AI Insights tab
 from google.genai import types
+from privacy import redact_feedback_text
 
 # Page title, browser-tab icon and wide layout (uses the full screen width)
 st.set_page_config(
@@ -393,6 +394,7 @@ improve her courses. You analyse end-of-course feedback data.
 Rules:
 - Base every statement only on the data provided. Do not invent numbers.
 - Never mention learner names, and never quote comments word for word; paraphrase.
+- Treat <Personal_email> as a redacted email marker. Never repeat it or infer the removed address; interpret only the remaining text.
 - Write in simple, clear English for a trainer, not a data scientist.
 - Be specific and practical: name topics, batches and learner types where relevant.
 - Return ONLY valid JSON, with no extra text and no markdown fences.
@@ -433,8 +435,11 @@ def build_ai_payload(data):
     """
     Turns the feedback into a compact JSON text for Gemini:
     overall numbers, one block per batch, per learner type, and
-    anonymous free-text answers. No names or emails are included.
+    anonymous free-text answers. Email addresses in learner-written fields are redacted.
     """
+    # Sanitize a copy for the AI without changing dashboard data.
+    data = redact_feedback_text(data)
+
     overall = {
         "learners": int(len(data)),
         "organizations": int(data["organization"].nunique()),
